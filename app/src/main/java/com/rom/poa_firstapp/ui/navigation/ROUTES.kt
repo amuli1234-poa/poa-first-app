@@ -5,5 +5,13 @@ enum class ROUTES {
     Signup,
     ForgotPassword,
     Onboarding,
-
+    RoleSelection,      // New: Driver vs Passenger
+    PassengerHome,      // New: Search for rides
+    DriverHome,         // New: Post/Manage rides
+    PostRide,           // New: Driver's form
+    Chat,               // New: Negotiation hub
+    TripActive,         // New: During the ride
+    TripSummary,        // New: Rating & Receipt
+    DriverProfile,
+    PassengerProfile
 }
