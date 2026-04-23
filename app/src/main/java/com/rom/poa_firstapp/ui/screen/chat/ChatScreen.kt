@@ -11,7 +11,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.rom.poa_firstapp.ui.navigation.ROUTES
-import com.rom.poa_firstapp.ui.theme.tertiaryColor
+import com.rom.poa_firstapp.ui.theme.*
 import kotlinx.coroutines.launch
 
 data class ChatMessage(
@@ -36,18 +35,25 @@ data class ChatMessage(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ChatScreen(navController: NavHostController) {
+fun ChatScreen(navController: NavHostController, isFreeRide: Boolean) {
     var messageText by remember { mutableStateOf("") }
     var showOfferDialog by remember { mutableStateOf(false) }
     var offerAmount by remember { mutableStateOf("") }
     val scrollState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
+    
+    // Use the passed isFreeRide parameter
+    val isFreeRideContext by remember { mutableStateOf(isFreeRide) } 
+    var currentAgreedPrice by remember { mutableStateOf("Ksh 200") }
     
     val messages = remember {
         mutableStateListOf(
-            ChatMessage("Driver", "Hello! I'm heading to Vihiga from Nairobi. Anyone interested?", false),
+            ChatMessage("John", "Hello! I'm heading to Vihiga from Nairobi. Anyone interested?", false),
             ChatMessage("Me", "Hi! I'm interested. What's the arrangement?", true),
-            ChatMessage("Driver", "I'm just looking for someone to keep me company and maybe share fuel costs.", false)
+            if (isFreeRideContext) {
+                ChatMessage("John", "I'm just looking for company on my way home.", false)
+            } else {
+                ChatMessage("John", "I'm looking for Ksh 200 for the fuel.", false)
+            }
         )
     }
 
@@ -61,19 +67,25 @@ fun ChatScreen(navController: NavHostController) {
     if (showOfferDialog) {
         AlertDialog(
             onDismissRequest = { showOfferDialog = false },
-            title = { Text("Make an Offer", fontWeight = FontWeight.Bold) },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(24.dp),
+            title = { Text("Make an Offer", fontWeight = FontWeight.Bold, color = TextDark) },
             text = {
                 Column {
-                    Text("Enter the price you're willing to pay for this ride.")
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Enter the price you're willing to pay for this ride.", color = TextGray)
+                    Spacer(modifier = Modifier.height(20.dp))
                     OutlinedTextField(
                         value = offerAmount,
                         onValueChange = { offerAmount = it },
                         label = { Text("Your Price (Ksh)") },
-                        prefix = { Text("Ksh ") },
+                        prefix = { Text("Ksh ", color = primaryColor, fontWeight = FontWeight.Bold) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = primaryColor,
+                            unfocusedBorderColor = Color.LightGray
+                        )
                     )
                 }
             },
@@ -82,18 +94,20 @@ fun ChatScreen(navController: NavHostController) {
                     onClick = {
                         if (offerAmount.isNotBlank()) {
                             messages.add(ChatMessage("Me", "Offered Ksh $offerAmount", true, isOffer = true))
+                            currentAgreedPrice = "Ksh $offerAmount"
                             showOfferDialog = false
                             offerAmount = ""
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = tertiaryColor)
+                    colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Send Offer")
+                    Text("Send Offer", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showOfferDialog = false }) {
-                    Text("Cancel")
+                    Text("Cancel", color = TextGray)
                 }
             }
         )
@@ -104,18 +118,36 @@ fun ChatScreen(navController: NavHostController) {
             TopAppBar(
                 title = {
                     Column {
-                        Text("Chat with John", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text("Active Ride: CBD", fontSize = 12.sp, color = Color.Gray)
+                        Text("Chat with John", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextDark)
+                        Text(if (isFreeRideContext) "Community Ride" else "Paid Ride", fontSize = 12.sp, color = if (isFreeRideContext) SuccessGreen else primaryColor)
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextDark)
                     }
                 },
                 actions = {
-                    TextButton(onClick = { navController.navigate(ROUTES.TripActive.name) }) {
-                        Text("Accept Ksh 200", color = tertiaryColor, fontWeight = FontWeight.Bold)
+                    if (isFreeRideContext) {
+                        Button(
+                            onClick = { navController.navigate(ROUTES.TripActiveFree.name) },
+                            colors = ButtonDefaults.buttonColors(containerColor = SuccessBg),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(end = 8.dp),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Join Free", color = SuccessGreen, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                        }
+                    } else {
+                        Button(
+                            onClick = { navController.navigate(ROUTES.TripActive.name) },
+                            colors = ButtonDefaults.buttonColors(containerColor = primaryColor.copy(alpha = 0.1f)),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(end = 8.dp),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Accept $currentAgreedPrice", color = primaryColor, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
@@ -126,7 +158,7 @@ fun ChatScreen(navController: NavHostController) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(Color(0xFFECEFF1)) // Deeper, more professional grey-blue background
+                .background(BackgroundGray)
         ) {
             LazyColumn(
                 state = scrollState,
@@ -134,62 +166,62 @@ fun ChatScreen(navController: NavHostController) {
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(top = 16.dp, bottom = 16.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(top = 20.dp, bottom = 20.dp)
             ) {
                 items(messages) { msg ->
                     ChatBubble(msg)
                 }
             }
 
-            // Improved Bottom Input Section
             Surface(
-                tonalElevation = 8.dp,
-                shadowElevation = 16.dp,
                 color = Color.White,
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                shadowElevation = 20.dp
             ) {
                 Row(
                     modifier = Modifier
                         .windowInsetsPadding(WindowInsets.navigationBars)
                         .windowInsetsPadding(WindowInsets.ime)
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .padding(horizontal = 16.dp, vertical = 16.dp)
                         .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(
-                        onClick = { showOfferDialog = true },
-                        modifier = Modifier.size(44.dp)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = tertiaryColor.copy(alpha = 0.1f),
-                            modifier = Modifier.fillMaxSize()
+                    if (!isFreeRideContext) {
+                        IconButton(
+                            onClick = { showOfferDialog = true },
+                            modifier = Modifier.size(48.dp)
                         ) {
-                            Icon(
-                                Icons.Default.ShoppingCart, 
-                                contentDescription = "Offer Price", 
-                                tint = tertiaryColor,
-                                modifier = Modifier.padding(10.dp)
-                            )
+                            Surface(
+                                shape = CircleShape,
+                                color = primaryColor.copy(alpha = 0.1f),
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                Icon(
+                                    Icons.Default.ShoppingCart, 
+                                    contentDescription = "Offer Price", 
+                                    tint = primaryColor,
+                                    modifier = Modifier.padding(12.dp)
+                                )
+                            }
                         }
+                        Spacer(modifier = Modifier.width(12.dp))
                     }
-
-                    Spacer(modifier = Modifier.width(12.dp))
 
                     OutlinedTextField(
                         value = messageText,
                         onValueChange = { messageText = it },
-                        placeholder = { Text("Type a message...", fontSize = 14.sp) },
+                        placeholder = { Text("Type a message...", fontSize = 15.sp, color = TextGray) },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(24.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = Color.Transparent,
                             unfocusedBorderColor = Color.Transparent,
-                            focusedContainerColor = Color(0xFFF1F3F4),
-                            unfocusedContainerColor = Color(0xFFF1F3F4)
+                            focusedContainerColor = BackgroundGray,
+                            unfocusedContainerColor = BackgroundGray
                         ),
-                        maxLines = 4
+                        maxLines = 4,
+                        singleLine = false
                     )
 
                     Spacer(modifier = Modifier.width(12.dp))
@@ -201,13 +233,13 @@ fun ChatScreen(navController: NavHostController) {
                                 messageText = ""
                             }
                         },
-                        containerColor = tertiaryColor,
+                        containerColor = primaryColor,
                         contentColor = Color.White,
                         shape = CircleShape,
-                        modifier = Modifier.size(44.dp),
-                        elevation = FloatingActionButtonDefaults.elevation(2.dp, 2.dp)
+                        modifier = Modifier.size(48.dp),
+                        elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp)
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", modifier = Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -217,32 +249,48 @@ fun ChatScreen(navController: NavHostController) {
 
 @Composable
 fun ChatBubble(message: ChatMessage) {
+    val bubbleColor = if (message.isOffer) {
+        Color(0xFFFFECB3)
+    } else if (message.isMe) {
+        primaryColor
+    } else {
+        Color.White
+    }
+
+    val textColor = if (message.isOffer) {
+        Color(0xFF827717)
+    } else if (message.isMe) {
+        Color.White
+    } else {
+        TextDark
+    }
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = if (message.isMe) Alignment.End else Alignment.Start
     ) {
         Surface(
-            color = if (message.isOffer) Color(0xFFFFE082) else (if (message.isMe) tertiaryColor else Color.White),
+            color = bubbleColor,
             shape = RoundedCornerShape(
-                topStart = 16.dp,
-                topEnd = 16.dp,
-                bottomStart = if (message.isMe) 16.dp else 4.dp,
-                bottomEnd = if (message.isMe) 4.dp else 16.dp
+                topStart = 20.dp,
+                topEnd = 20.dp,
+                bottomStart = if (message.isMe) 20.dp else 4.dp,
+                bottomEnd = if (message.isMe) 4.dp else 20.dp
             ),
-            shadowElevation = 1.dp
+            shadowElevation = if (message.isMe) 0.dp else 1.dp
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (message.isOffer) {
-                    Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = Color.DarkGray, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = textColor, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 Text(
                     text = message.message,
-                    color = if (message.isOffer) Color.Black else (if (message.isMe) Color.White else Color.Black),
-                    fontSize = 16.sp,
+                    color = textColor,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -250,8 +298,8 @@ fun ChatBubble(message: ChatMessage) {
         Text(
             text = if (message.isMe) "10:45 AM" else message.sender,
             fontSize = 11.sp,
-            color = Color(0xFF546E7A), // Deeper contrast for the subtext
-            modifier = Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp)
+            color = TextGray,
+            modifier = Modifier.padding(top = 4.dp, start = 8.dp, end = 8.dp)
         )
     }
 }

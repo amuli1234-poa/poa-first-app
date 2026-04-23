@@ -15,11 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,14 +25,15 @@ import androidx.navigation.NavHostController
 import com.airbnb.lottie.compose.*
 import com.rom.poa_firstapp.R
 import com.rom.poa_firstapp.ui.navigation.ROUTES
+import com.rom.poa_firstapp.ui.theme.TextDark
+import com.rom.poa_firstapp.ui.theme.TextGray
 import com.rom.poa_firstapp.ui.theme.primaryColor
 import com.rom.poa_firstapp.ui.theme.secondaryColor
-import com.rom.poa_firstapp.ui.theme.tertiaryColor
 
 @Composable
 fun LoginScreen(navController: NavHostController, modifier: Modifier) {
-    var emailInput by remember { mutableStateOf(TextFieldValue("")) }
-    var passwordInput by remember { mutableStateOf(TextFieldValue("")) }
+    var emailInput by remember { mutableStateOf("") }
+    var passwordInput by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
 
     Column(
@@ -53,42 +52,45 @@ fun LoginScreen(navController: NavHostController, modifier: Modifier) {
             text = "Welcome Back!",
             style = MaterialTheme.typography.headlineLarge.copy(
                 fontWeight = FontWeight.ExtraBold,
-                color = tertiaryColor
+                color = TextDark,
+                letterSpacing = (-0.5).sp
             )
         )
         
         Text(
             text = "Sign in to continue your journey",
             style = MaterialTheme.typography.bodyMedium.copy(
-                color = Color.Gray
+                color = TextGray
             )
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(40.dp))
 
         // Email Section
         OutlinedTextField(
             value = emailInput,
             onValueChange = { emailInput = it },
             label = { Text("Email Address") },
-            placeholder = { Text("eg piuskamau@gmail.com") },
+            placeholder = { Text("example@gmail.com") },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Filled.Email,
                     contentDescription = "Email",
-                    tint = secondaryColor
+                    tint = primaryColor
                 )
             },
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = tertiaryColor,
-                unfocusedBorderColor = primaryColor.copy(alpha = 0.5f)
+                focusedBorderColor = primaryColor,
+                unfocusedBorderColor = Color.LightGray,
+                focusedLabelColor = primaryColor
             ),
+            singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         // Password Section
         Column {
@@ -100,7 +102,7 @@ fun LoginScreen(navController: NavHostController, modifier: Modifier) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.outline_password_24),
                         contentDescription = "Password",
-                        tint = secondaryColor
+                        tint = primaryColor
                     )
                 },
                 trailingIcon = {
@@ -111,7 +113,7 @@ fun LoginScreen(navController: NavHostController, modifier: Modifier) {
                                 else R.drawable.outline_visibility_off_24
                             ),
                             contentDescription = "Toggle visibility",
-                            tint = secondaryColor
+                            tint = Color.Gray
                         )
                     }
                 },
@@ -119,53 +121,56 @@ fun LoginScreen(navController: NavHostController, modifier: Modifier) {
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = tertiaryColor,
-                    unfocusedBorderColor = primaryColor.copy(alpha = 0.5f)
-                )
+                    focusedBorderColor = primaryColor,
+                    unfocusedBorderColor = Color.LightGray,
+                    focusedLabelColor = primaryColor
+                ),
+                singleLine = true
             )
             
             Text(
                 text = "Forgot password?",
-                color = secondaryColor,
+                color = primaryColor,
                 fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
                 modifier = Modifier
                     .align(Alignment.End)
-                    .padding(top = 8.dp)
+                    .padding(top = 10.dp)
                     .clickable { navController.navigate(ROUTES.ForgotPassword.name) }
             )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(40.dp))
 
         Button(
             onClick = { navController.navigate(ROUTES.RoleSelection.name) },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp),
+                .height(58.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = tertiaryColor)
+            colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
         ) {
             Text(
                 text = "Login",
-                style = TextStyle(
-                    fontSize = 18.sp,
+                style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
         Row(
             horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(bottom = 24.dp)
         ) {
-            Text(text = "Don't have an account? ", color = Color.Gray)
+            Text(text = "Don't have an account? ", color = TextGray)
             Text(
                 text = "Sign Up",
-                color = secondaryColor,
-                fontWeight = FontWeight.Bold,
+                color = primaryColor,
+                fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.clickable { navController.navigate(ROUTES.Signup.name) }
             )
         }

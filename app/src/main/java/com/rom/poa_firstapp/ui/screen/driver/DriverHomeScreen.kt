@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -20,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.rom.poa_firstapp.ui.navigation.ROUTES
-import com.rom.poa_firstapp.ui.theme.tertiaryColor
+import com.rom.poa_firstapp.ui.theme.*
 
 data class PostedRide(
     val id: String,
@@ -45,21 +46,35 @@ fun DriverHomeScreen(navController: NavHostController) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Driver Dashboard") },
+                title = { 
+                    Column {
+                        Text("Driver Dashboard", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = primaryColor)
+                        Text("Manage your active rides", fontSize = 12.sp, color = TextGray)
+                    }
+                },
                 actions = {
                     IconButton(onClick = { navController.navigate(ROUTES.DriverProfile.name) }) {
-                        Icon(Icons.Default.Person, contentDescription = "Profile", tint = tertiaryColor)
+                        Surface(
+                            shape = CircleShape,
+                            modifier = Modifier.size(36.dp),
+                            color = primaryColor.copy(alpha = 0.1f)
+                        ) {
+                            Icon(Icons.Default.Person, contentDescription = "Profile", tint = primaryColor, modifier = Modifier.padding(6.dp))
+                        }
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = BackgroundGray)
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { navController.navigate(ROUTES.PostRide.name) },
-                containerColor = tertiaryColor,
+                containerColor = primaryColor,
                 contentColor = Color.White,
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Post a Ride") }
+                text = { Text("Post a Ride", fontWeight = FontWeight.Bold) },
+                shape = RoundedCornerShape(16.dp),
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp)
             )
         }
     ) { padding ->
@@ -67,24 +82,19 @@ fun DriverHomeScreen(navController: NavHostController) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .background(BackgroundGray)
                 .padding(horizontal = 24.dp)
         ) {
-            Text(
-                text = "Your active journeys",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.Gray
-            )
-
             Spacer(modifier = Modifier.height(16.dp))
 
             if (mockRides.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("No rides posted yet.", color = Color.Gray)
+                    Text("No rides posted yet.", color = TextGray)
                 }
             } else {
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(bottom = 80.dp)
+                    contentPadding = PaddingValues(bottom = 100.dp)
                 ) {
                     items(mockRides) { ride ->
                         DriverRideCard(ride)
@@ -99,50 +109,77 @@ fun DriverHomeScreen(navController: NavHostController) {
 fun DriverRideCard(ride: PostedRide) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    color = if (ride.isFree) Color(0xFFE8F5E9) else Color(0xFFE3F2FD),
-                    shape = RoundedCornerShape(8.dp)
+                    color = if (ride.isFree) SuccessBg else primaryColor.copy(alpha = 0.1f),
+                    shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
-                        text = if (ride.isFree) "FREE RIDE" else "PAID RIDE",
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        text = if (ride.isFree) "COMMUNITY" else "PAID RIDE",
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (ride.isFree) Color(0xFF2E7D32) else Color(0xFF1976D2)
+                        color = if (ride.isFree) SuccessGreen else primaryColor
                     )
                 }
-                Text(text = ride.price, color = tertiaryColor, fontWeight = FontWeight.Bold)
+                Text(
+                    text = if (ride.isFree) "Free" else ride.price, 
+                    color = if (ride.isFree) SuccessGreen else primaryColor, 
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 18.sp
+                )
             }
             
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.LocationOn, contentDescription = null, tint = tertiaryColor, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.LocationOn, contentDescription = null, tint = primaryColor, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = ride.destination, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text(text = ride.destination, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextDark)
             }
             
             Spacer(modifier = Modifier.height(8.dp))
             
-            Text(text = "Departure: ${ride.time}", color = Color.Gray, fontSize = 14.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = "🕒", fontSize = 12.sp)
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(text = "Departure: ${ride.time}", color = TextGray, fontSize = 14.sp)
+            }
             
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp, color = Color.LightGray.copy(alpha = 0.3f))
-            
-            Text(
-                text = "${ride.passengersCount} passengers interested",
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.DarkGray
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 16.dp), 
+                thickness = 1.dp, 
+                color = BackgroundGray
             )
+            
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "${ride.passengersCount} passengers interested",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextGray,
+                    fontWeight = FontWeight.Medium
+                )
+                
+                Text(
+                    text = "View Details",
+                    color = primaryColor,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

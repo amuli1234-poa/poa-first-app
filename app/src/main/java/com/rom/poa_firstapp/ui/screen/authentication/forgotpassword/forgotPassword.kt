@@ -1,164 +1,192 @@
 package com.rom.poa_firstapp.ui.screen.authentication.forgotpassword
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.airbnb.lottie.compose.*
 import com.rom.poa_firstapp.R
-import com.rom.poa_firstapp.ui.theme.loginColor
+import com.rom.poa_firstapp.ui.navigation.ROUTES
 import com.rom.poa_firstapp.ui.theme.primaryColor
 import com.rom.poa_firstapp.ui.theme.secondaryColor
 import com.rom.poa_firstapp.ui.theme.tertiaryColor
 
-
 @Composable
 fun ForgotPasswordScreen(navController: NavHostController, modifier: Modifier) {
-    var email by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf(TextFieldValue("")) }
+    var confirmPassword by remember { mutableStateOf(TextFieldValue("")) }
+    var isNewPasswordVisible by remember { mutableStateOf(false) }
+    var isConfirmPasswordVisible by remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
-        Text("Reset Password", fontSize = 24.sp)
-
-        Spacer(modifier = Modifier.height(16.dp))
-//        new password
-        var NewPassword by remember { mutableStateOf(TextFieldValue("")) }
-        var visible by remember { mutableStateOf(value = false) }
-        OutlinedTextField(
-            value = NewPassword,
-            onValueChange = { NewPassword = it },
-            maxLines = 1,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = tertiaryColor,
-                unfocusedBorderColor = primaryColor
-            ),
-            leadingIcon = {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.outline_password_24),
-                    contentDescription = "password",
-                    tint = secondaryColor
-                )
-            },
-            trailingIcon = {
-                IconButton(
-                    onClick = {
-                        visible =! visible
-                    }
-                ) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.outline_visibility_off_24),
-                        contentDescription = "view password",
-                        tint = secondaryColor
-                    )
-                }
-
-            },
-
-            shape = RoundedCornerShape(24.dp),
-            label = { Text(text = "New Password") },
-            placeholder = { Text(text = "****************") },
-            visualTransformation = if (!visible){PasswordVisualTransformation()}else VisualTransformation.None,
-            modifier = Modifier
-                .fillMaxWidth()
-
-
-        )
-
-
-        Spacer(modifier = Modifier.height(16.dp))
-//    Confirm password
-        var textInput by remember { mutableStateOf(TextFieldValue("")) }
-        var isVisible by remember { mutableStateOf(false) }
-        OutlinedTextField(
-            value = textInput,
-            onValueChange = { textInput = it },
-            maxLines = 1,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = tertiaryColor,
-                unfocusedBorderColor = primaryColor
-            ),
-            leadingIcon = {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.outline_password_24),
-                    contentDescription = "password",
-                    tint = secondaryColor
-                )
-            },
-            trailingIcon = {
-                IconButton(
-                    onClick = {isVisible = !isVisible}
-                ) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.outline_visibility_off_24),
-                        contentDescription = "view password",
-                        tint = secondaryColor
-                    )
-                }
-
-            },
-
-            shape = RoundedCornerShape(24.dp),
-            label = { Text(text = "Confirm Password") },
-            placeholder = { Text(text = "****************") },
-            visualTransformation = if (!isVisible){ PasswordVisualTransformation()}else VisualTransformation.None,
-            modifier = Modifier
-                .fillMaxWidth()
-
-
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedButton(onClick = {}) {
-            Text(
-                text = "Login",
-                style = TextStyle(
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = tertiaryColor
-                )
-            )
-
+        // Back Button
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Start
+        ) {
+            IconButton(onClick = { navController.popBackStack() }) {
+                Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back", tint = tertiaryColor)
+            }
         }
 
+        // Lottie (Using login animation as a placeholder for consistency)
+        LottieResetPassword()
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "Reset Password",
+            style = MaterialTheme.typography.headlineLarge.copy(
+                fontWeight = FontWeight.ExtraBold,
+                color = tertiaryColor
+            )
+        )
+        
+        Text(
+            text = "Secure your account with a new password",
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = Color.Gray
+            )
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // New Password
+        OutlinedTextField(
+            value = newPassword,
+            onValueChange = { newPassword = it },
+            label = { Text("New Password") },
+            leadingIcon = {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.outline_password_24),
+                    contentDescription = null,
+                    tint = secondaryColor
+                )
+            },
+            trailingIcon = {
+                IconButton(onClick = { isNewPasswordVisible = !isNewPasswordVisible }) {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(
+                            if (isNewPasswordVisible) R.drawable.outline_visibility_24 
+                            else R.drawable.outline_visibility_off_24
+                        ),
+                        contentDescription = null,
+                        tint = secondaryColor
+                    )
+                }
+            },
+            visualTransformation = if (isNewPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = tertiaryColor,
+                unfocusedBorderColor = primaryColor.copy(alpha = 0.5f)
+            )
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Confirm Password
+        OutlinedTextField(
+            value = confirmPassword,
+            onValueChange = { confirmPassword = it },
+            label = { Text("Confirm New Password") },
+            leadingIcon = {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.outline_password_24),
+                    contentDescription = null,
+                    tint = secondaryColor
+                )
+            },
+            trailingIcon = {
+                IconButton(onClick = { isConfirmPasswordVisible = !isConfirmPasswordVisible }) {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(
+                            if (isConfirmPasswordVisible) R.drawable.outline_visibility_24 
+                            else R.drawable.outline_visibility_off_24
+                        ),
+                        contentDescription = null,
+                        tint = secondaryColor
+                    )
+                }
+            },
+            visualTransformation = if (isConfirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = tertiaryColor,
+                unfocusedBorderColor = primaryColor.copy(alpha = 0.5f)
+            )
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Button(
+            onClick = { /* Handle Password Reset */ },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = tertiaryColor)
+        ) {
+            Text(
+                text = "Update Password",
+                style = TextStyle(
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Nevermind, I remember it!",
+            color = secondaryColor,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.clickable { navController.navigate(ROUTES.Login.name) }
+        )
     }
 }
 
+@Composable
+fun LottieResetPassword() {
+    // Reusing login animation as it's the most relevant one available
+    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.login))
+    val progress by animateLottieCompositionAsState(
+        composition,
+        iterations = LottieConstants.IterateForever
+    )
 
-
-
-
-
-
+    LottieAnimation(
+        composition = composition,
+        progress = { progress },
+        modifier = Modifier.height(250.dp)
+    )
+}

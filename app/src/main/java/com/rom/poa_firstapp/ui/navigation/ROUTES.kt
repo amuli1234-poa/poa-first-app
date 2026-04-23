@@ -10,8 +10,10 @@ enum class ROUTES {
     DriverHome,         // New: Post/Manage rides
     PostRide,           // New: Driver's form
     Chat,               // New: Negotiation hub
-    TripActive,         // New: During the ride
-    TripSummary,        // New: Rating & Receipt
+    TripActive,         // New: During the ride (Paid)
+    TripActiveFree,     // New: During the ride (Free)
+    TripSummary,        // New: Rating & Receipt (Paid)
+    TripSummaryFree,    // New: Rating & Celebration (Free)
     DriverProfile,
     PassengerProfile
 }

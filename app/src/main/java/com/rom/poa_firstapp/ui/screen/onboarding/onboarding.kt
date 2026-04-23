@@ -1,29 +1,19 @@
 package com.rom.poa_firstapp.ui.screen.onboarding
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -32,6 +22,9 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
 import com.rom.poa_firstapp.ui.navigation.ROUTES
+import com.rom.poa_firstapp.ui.theme.BackgroundGray
+import com.rom.poa_firstapp.ui.theme.TextDark
+import com.rom.poa_firstapp.ui.theme.primaryColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.yield
 
@@ -47,23 +40,22 @@ fun OnboardingScreen(navController: NavHostController, modifier: Modifier) {
         OnboardingItem(
             imageUrl = "https://images.pexels.com/photos/25749069/pexels-photo-25749069.jpeg",
             title = "Connect & Ride",
-            description = "We connect pedestrians with private car owners so that they can travel together with an agreed amount."
+            description = "Connecting pedestrians with private car owners for a smarter, community-driven commute."
         ),
         OnboardingItem(
             imageUrl = "https://images.pexels.com/photos/35440180/pexels-photo-35440180.jpeg",
             title = "Fair & Transparent",
-            description = "Set your own price and find drivers who agree. No hidden fees, just simple ride sharing."
+            description = "Set your price, agree with drivers, and enjoy a hassle-free trip with no hidden costs."
         ),
         OnboardingItem(
             imageUrl = "https://images.pexels.com/photos/12246946/pexels-photo-12246946.jpeg",
             title = "Safe Community",
-            description = "Join a network of trusted car owners and travelers. Save costs and commute with ease."
+            description = "Travel with trusted car owners from your community. Safe, affordable, and easy."
         )
     )
 
     val pagerState = rememberPagerState(pageCount = { onboardingItems.size })
 
-    // Auto-scroll logic: cycles through the pages every 5 seconds
     LaunchedEffect(Unit) {
         while (true) {
             yield()
@@ -73,7 +65,7 @@ fun OnboardingScreen(navController: NavHostController, modifier: Modifier) {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(BackgroundGray)) {
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize()
@@ -86,7 +78,18 @@ fun OnboardingScreen(navController: NavHostController, modifier: Modifier) {
                     contentScale = ContentScale.Crop
                 )
                 
-                // Overlay text on the image
+                // Gradient Overlay for readability
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
+                                startY = 400f
+                            )
+                        )
+                )
+
                 Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -97,61 +100,62 @@ fun OnboardingScreen(navController: NavHostController, modifier: Modifier) {
                     Text(
                         text = onboardingItems[page].title,
                         style = MaterialTheme.typography.headlineLarge.copy(
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             color = Color.White,
-                            shadow = Shadow(
-                                color = Color.Black,
-                                blurRadius = 8f
-                            )
+                            letterSpacing = 1.sp
                         ),
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = onboardingItems[page].description,
                         style = MaterialTheme.typography.bodyLarge.copy(
-                            color = Color.White,
-                            shadow = Shadow(
-                                color = Color.Black,
-                                blurRadius = 4f
-                            )
+                            color = Color.White.copy(alpha = 0.9f),
+                            lineHeight = 26.sp
                         ),
-                        textAlign = TextAlign.Center,
-                        lineHeight = 24.sp
+                        textAlign = TextAlign.Center
                     )
                 }
             }
         }
 
-        // Pager Indicators
+        // Improved Pager Indicators
         Row(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 130.dp)
-                .fillMaxWidth(),
+                .padding(bottom = 140.dp),
             horizontalArrangement = Arrangement.Center
         ) {
             repeat(onboardingItems.size) { iteration ->
-                val color = if (pagerState.currentPage == iteration) Color.White else Color.White.copy(alpha = 0.5f)
+                val isSelected = pagerState.currentPage == iteration
                 Box(
                     modifier = Modifier
                         .padding(4.dp)
                         .clip(CircleShape)
-                        .background(color)
-                        .size(10.dp)
+                        .background(if (isSelected) Color.White else Color.White.copy(alpha = 0.3f))
+                        .size(if (isSelected) 12.dp else 8.dp)
                 )
             }
         }
 
-        // Get Started Button
+        // Action Button
         Button(
-            onClick = {navController.navigate(ROUTES.Login.name) },
+            onClick = { navController.navigate(ROUTES.Login.name) },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 48.dp)
-                .fillMaxWidth(0.8f)
+                .fillMaxWidth(0.85f)
+                .height(56.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
         ) {
-            Text(text = "Get Started")
+            Text(
+                text = "Get Started",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            )
         }
     }
 }
